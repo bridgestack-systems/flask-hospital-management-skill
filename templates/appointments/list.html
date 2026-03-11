@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Appointments — MediCore HMS{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>📅 Appointment Schedule</h2>
+  <a href="{{ url_for('new_appointment') }}" class="btn btn-primary">➕ Book Appointment</a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3" style="margin-bottom:16px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" class="search-bar">
+      <input type="text" name="search" class="form-control" placeholder="Search patient or doctor…" value="{{ search }}">
+      <select name="status" class="form-control" style="max-width:160px;">
+        <option value="">All Statuses</option>
+        <option value="Scheduled" {% if status == 'Scheduled' %}selected{% endif %}>Scheduled</option>
+        <option value="Completed" {% if status == 'Completed' %}selected{% endif %}>Completed</option>
+        <option value="Cancelled" {% if status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+        <option value="No-Show" {% if status == 'No-Show' %}selected{% endif %}>No-Show</option>
+      </select>
+      <input type="date" name="date" class="form-control" style="max-width:160px;" value="{{ date_filter }}">
+      <button type="submit" class="btn btn-primary">🔍 Filter</button>
+      {% if search or status or date_filter %}<a href="{{ url_for('appointments') }}" class="btn btn-secondary">✕ Clear</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ appointments|length }} appointment{{ 's' if appointments|length != 1 }}</h5>
+  </div>
+  <div class="table-wrapper">
+    {% if appointments %}
+    <table class="hms-table">
+      <thead>
+        <tr><th>#</th><th>Patient</th><th>Doctor</th><th>Specialization</th><th>Date</th><th>Time</th><th>Status</th><th>Notes</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for a in appointments %}
+        <tr>
+          <td class="text-muted" style="font-size:0.8rem;">{{ a['id'] }}</td>
+          <td style="font-weight:500;">
+            <a href="{{ url_for('view_patient', patient_id=a['patient_id']) }}" style="color:#1a6fc4;text-decoration:none;">
+              {{ a['patient_name'] }}
+            </a>
+          </td>
+          <td>{{ a['staff_name'] }}</td>
+          <td class="text-muted" style="font-size:0.82rem;">{{ a['specialization'] or '—' }}</td>
+          <td>{{ a['date'] }}</td>
+          <td>{{ a['time'] }}</td>
+          <td>
+            <span class="badge badge-{{ a['status']|lower|replace('-', '-') }}">{{ a['status'] }}</span>
+          </td>
+          <td class="text-muted" style="font-size:0.82rem;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            {{ a['notes'] or '—' }}
+          </td>
+          <td>
+            <div class="btn-group">
+              <a href="{{ url_for('edit_appointment', appt_id=a['id']) }}" class="btn btn-secondary btn-sm">✏️</a>
+              <form method="POST" action="{{ url_for('del_appointment', appt_id=a['id']) }}"
+                    class="confirm-delete" data-name="this appointment" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">📅</div>
+        <p>No appointments found.</p>
+        <a href="{{ url_for('new_appointment') }}" class="btn btn-primary" style="margin-top:12px;">Book First Appointment</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

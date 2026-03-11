@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Medical Records — MediCore HMS{% endblock %}
+{% block page_title %}Medical Records{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>📋 Medical Records</h2>
+  <a href="{{ url_for('new_record') }}" class="btn btn-primary">➕ New Record</a>
+</div>
+
+<!-- Search -->
+<div class="card mb-3" style="margin-bottom:16px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" class="search-bar">
+      <input type="text" name="search" class="form-control" placeholder="Search by patient name or diagnosis…" value="{{ search }}">
+      <button type="submit" class="btn btn-primary">🔍 Search</button>
+      {% if search %}<a href="{{ url_for('records') }}" class="btn btn-secondary">✕ Clear</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ records|length }} record{{ 's' if records|length != 1 }}</h5>
+  </div>
+  <div class="table-wrapper">
+    {% if records %}
+    <table class="hms-table">
+      <thead>
+        <tr><th>#</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Treatment</th><th>Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="text-muted" style="font-size:0.8rem;">{{ r['id'] }}</td>
+          <td>
+            <a href="{{ url_for('view_patient', patient_id=r['patient_id']) }}" style="color:#1a6fc4;text-decoration:none;font-weight:500;">
+              {{ r['patient_name'] }}
+            </a>
+          </td>
+          <td>{{ r['staff_name'] }}</td>
+          <td style="max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ r['diagnosis'] }}">
+            {{ r['diagnosis'] }}
+          </td>
+          <td class="text-muted" style="font-size:0.82rem;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ r['treatment'] }}">
+            {{ r['treatment'] }}
+          </td>
+          <td>{{ r['date'] }}</td>
+          <td>
+            <div class="btn-group">
+              <a href="{{ url_for('view_record', record_id=r['id']) }}" class="btn btn-secondary btn-sm">👁</a>
+              <a href="{{ url_for('edit_record', record_id=r['id']) }}" class="btn btn-secondary btn-sm">✏️</a>
+              <form method="POST" action="{{ url_for('del_record', record_id=r['id']) }}"
+                    class="confirm-delete" data-name="this medical record" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">📋</div>
+        <p>No records found{% if search %} for "{{ search }}"{% endif %}.</p>
+        <a href="{{ url_for('new_record') }}" class="btn btn-primary" style="margin-top:12px;">Create First Record</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

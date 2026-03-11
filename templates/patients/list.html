@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Patients — MediCore HMS{% endblock %}
+{% block page_title %}Patients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>🧑‍⚕️ Patient Registry</h2>
+  <a href="{{ url_for('new_patient') }}" class="btn btn-primary">➕ Register Patient</a>
+</div>
+
+<!-- Search -->
+<div class="card mb-3" style="margin-bottom:16px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" class="search-bar">
+      <input type="text" name="search" class="form-control" placeholder="Search by name or phone…" value="{{ search }}">
+      <button type="submit" class="btn btn-primary">🔍 Search</button>
+      {% if search %}<a href="{{ url_for('patients') }}" class="btn btn-secondary">✕ Clear</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ patients|length }} patient{{ 's' if patients|length != 1 }} found</h5>
+  </div>
+  <div class="table-wrapper">
+    {% if patients %}
+    <table class="hms-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Gender</th>
+          <th>Blood Type</th>
+          <th>Phone</th>
+          <th>Registered</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr>
+          <td class="text-muted" style="font-size:0.8rem;">{{ p['id'] }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar {{ ['avatar-blue','avatar-green','avatar-purple','avatar-pink','avatar-orange'][loop.index0 % 5] }}">
+                {{ p['name'][0].upper() }}
+              </div>
+              <a href="{{ url_for('view_patient', patient_id=p['id']) }}" style="color:#1a6fc4;text-decoration:none;font-weight:500;">
+                {{ p['name'] }}
+              </a>
+            </div>
+          </td>
+          <td>{{ p['age'] }}</td>
+          <td>{{ p['gender'] }}</td>
+          <td><span style="font-weight:600;color:#5b21b6;">{{ p['blood_type'] or '—' }}</span></td>
+          <td>{{ p['phone'] }}</td>
+          <td class="text-muted" style="font-size:0.82rem;">{{ p['created_date'] }}</td>
+          <td>
+            <div class="btn-group">
+              <a href="{{ url_for('view_patient', patient_id=p['id']) }}" class="btn btn-secondary btn-sm" title="View">👁</a>
+              <a href="{{ url_for('edit_patient', patient_id=p['id']) }}" class="btn btn-secondary btn-sm" title="Edit">✏️</a>
+              <form method="POST" action="{{ url_for('del_patient', patient_id=p['id']) }}"
+                    class="confirm-delete" data-name="{{ p['name'] }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm" title="Delete">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">🧑‍⚕️</div>
+        <p>No patients found{% if search %} for "{{ search }}"{% endif %}.</p>
+        <a href="{{ url_for('new_patient') }}" class="btn btn-primary" style="margin-top:12px;">Register First Patient</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

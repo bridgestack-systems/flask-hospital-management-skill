@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Staff — MediCore HMS{% endblock %}
+{% block page_title %}Staff{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>👨‍💼 Staff Directory</h2>
+  <a href="{{ url_for('new_staff') }}" class="btn btn-primary">➕ Add Staff</a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3" style="margin-bottom:16px;">
+  <div class="card-body" style="padding:14px 20px;">
+    <form method="GET" class="search-bar">
+      <input type="text" name="search" class="form-control" placeholder="Search by name or specialization…" value="{{ search }}">
+      <select name="role" class="form-control" style="max-width:160px;">
+        <option value="">All Roles</option>
+        <option value="Doctor" {% if role == 'Doctor' %}selected{% endif %}>Doctor</option>
+        <option value="Nurse" {% if role == 'Nurse' %}selected{% endif %}>Nurse</option>
+        <option value="Technician" {% if role == 'Technician' %}selected{% endif %}>Technician</option>
+        <option value="Admin" {% if role == 'Admin' %}selected{% endif %}>Admin</option>
+      </select>
+      <button type="submit" class="btn btn-primary">🔍 Filter</button>
+      {% if search or role %}<a href="{{ url_for('staff') }}" class="btn btn-secondary">✕ Clear</a>{% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h5>{{ staff|length }} staff member{{ 's' if staff|length != 1 }}</h5>
+  </div>
+  <div class="table-wrapper">
+    {% if staff %}
+    <table class="hms-table">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Role</th><th>Specialization</th><th>Phone</th><th>Email</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in staff %}
+        <tr>
+          <td class="text-muted" style="font-size:0.8rem;">{{ s['id'] }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar {{ 'avatar-purple' if s['role']=='Doctor' else ('avatar-pink' if s['role']=='Nurse' else 'avatar-green') }}">
+                {{ s['name'][0].upper() }}
+              </div>
+              <span style="font-weight:500;">{{ s['name'] }}</span>
+            </div>
+          </td>
+          <td>
+            <span class="badge badge-{{ s['role']|lower }}">{{ s['role'] }}</span>
+          </td>
+          <td>{{ s['specialization'] or '—' }}</td>
+          <td>{{ s['phone'] }}</td>
+          <td class="text-muted" style="font-size:0.82rem;">{{ s['email'] }}</td>
+          <td>
+            <div class="btn-group">
+              <a href="{{ url_for('edit_staff', staff_id=s['id']) }}" class="btn btn-secondary btn-sm" title="Edit">✏️</a>
+              <form method="POST" action="{{ url_for('del_staff', staff_id=s['id']) }}"
+                    class="confirm-delete" data-name="{{ s['name'] }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm" title="Delete">🗑</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state">
+        <div class="icon">👨‍💼</div>
+        <p>No staff found.</p>
+        <a href="{{ url_for('new_staff') }}" class="btn btn-primary" style="margin-top:12px;">Add First Staff Member</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

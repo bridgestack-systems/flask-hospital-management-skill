@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MediCore HMS{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Stat cards -->
+<div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; margin-bottom: 24px;">
+
+  <div class="stat-card">
+    <div class="stat-icon blue">🧑‍⚕️</div>
+    <div>
+      <div class="stat-value">{{ stats.total_patients }}</div>
+      <div class="stat-label">Total Patients</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon purple">👨‍💼</div>
+    <div>
+      <div class="stat-value">{{ stats.total_staff }}</div>
+      <div class="stat-label">Staff Members</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">🩺</div>
+    <div>
+      <div class="stat-value">{{ stats.total_doctors }}</div>
+      <div class="stat-label">Doctors</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon orange">📅</div>
+    <div>
+      <div class="stat-value">{{ stats.today_appointments }}</div>
+      <div class="stat-label">Today's Appointments</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon teal">📋</div>
+    <div>
+      <div class="stat-value">{{ stats.total_records }}</div>
+      <div class="stat-label">Medical Records</div>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon red">🗓️</div>
+    <div>
+      <div class="stat-value">{{ stats.total_appointments }}</div>
+      <div class="stat-label">Total Appointments</div>
+    </div>
+  </div>
+</div>
+
+<!-- Two-column panels -->
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px;">
+
+  <!-- Recent Patients -->
+  <div class="card">
+    <div class="card-header">
+      <h5>🧑‍⚕️ Recent Patients</h5>
+      <a href="{{ url_for('patients') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrapper">
+      {% if stats.recent_patients %}
+      <table class="hms-table">
+        <thead>
+          <tr><th>Name</th><th>Age</th><th>Gender</th><th>Blood</th></tr>
+        </thead>
+        <tbody>
+          {% for p in stats.recent_patients %}
+          <tr>
+            <td>
+              <a href="{{ url_for('view_patient', patient_id=p['id']) }}" style="color:#1a6fc4;text-decoration:none;font-weight:500;">
+                {{ p['name'] }}
+              </a>
+            </td>
+            <td>{{ p['age'] }}</td>
+            <td>{{ p['gender'] }}</td>
+            <td><span style="font-weight:600;color:#5b21b6;">{{ p['blood_type'] or '—' }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state"><div class="icon">🧑‍⚕️</div><p>No patients yet.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Upcoming Appointments -->
+  <div class="card">
+    <div class="card-header">
+      <h5>📅 Upcoming Appointments</h5>
+      <a href="{{ url_for('appointments') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrapper">
+      {% if stats.upcoming_appointments %}
+      <table class="hms-table">
+        <thead>
+          <tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th></tr>
+        </thead>
+        <tbody>
+          {% for a in stats.upcoming_appointments %}
+          <tr>
+            <td style="font-weight:500;">{{ a['patient_name'] }}</td>
+            <td class="text-muted" style="font-size:0.82rem;">{{ a['staff_name'] }}</td>
+            <td style="font-size:0.82rem;">{{ a['date'] }}</td>
+            <td style="font-size:0.82rem;">{{ a['time'] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <div class="empty-state"><div class="icon">📅</div><p>No upcoming appointments.</p></div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick action strip -->
+<div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+  <a href="{{ url_for('new_patient') }}" class="btn btn-primary">➕ Register Patient</a>
+  <a href="{{ url_for('new_appointment') }}" class="btn btn-success">🗓️ Book Appointment</a>
+  <a href="{{ url_for('new_staff') }}" class="btn btn-secondary">👨‍💼 Add Staff</a>
+  <a href="{{ url_for('new_record') }}" class="btn btn-secondary">📝 Add Medical Record</a>
+</div>
+{% endblock %}

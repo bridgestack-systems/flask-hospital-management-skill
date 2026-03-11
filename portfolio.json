@@ -1,0 +1,16 @@
+{
+  "skill": "Python",
+  "name": "flask-hospital-management-skill",
+  "title": "Flask Hospital Management System",
+  "description": "A complete hospital management web application built with Flask and SQLite. Features patient registration, staff management, appointment scheduling, and medical records with a clean, responsive interface. Demonstrates full-stack Python web development capabilities for healthcare applications.",
+  "tech_stack": [
+    "Python",
+    "Flask",
+    "SQLite",
+    "HTML/CSS",
+    "Bootstrap",
+    "JavaScript"
+  ],
+  "built_at": "2026-03-11T13:53:47.697788",
+  "built_by": "portfolio-agent"
+}

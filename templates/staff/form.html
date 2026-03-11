@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — MediCore HMS{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>👨‍💼 {{ title }}</h2>
+  <a href="{{ url_for('staff') }}" class="btn btn-secondary">← Back to Staff</a>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <div class="card-body">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.name.label }}
+          {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Full name") }}
+          {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.role.label }}
+          {{ form.role(class="form-control" + (" is-invalid" if form.role.errors else "")) }}
+          {% for e in form.role.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        {{ form.specialization.label }}
+        {{ form.specialization(class="form-control" + (" is-invalid" if form.specialization.errors else ""), placeholder="e.g. Cardiology, ICU, Radiology") }}
+        {% for e in form.specialization.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.phone.label }}
+          {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="555-0100") }}
+          {% for e in form.phone.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.email.label }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="doctor@hospital.com") }}
+          {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('staff') }}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — MediCore HMS{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h2>🧑‍⚕️ {{ title }}</h2>
+  <a href="{{ url_for('patients') }}" class="btn btn-secondary">← Back to Patients</a>
+</div>
+
+<div class="card" style="max-width:680px;">
+  <div class="card-body">
+    <form method="POST" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.name.label }}
+          {{ form.name(class="form-control" + (" is-invalid" if form.name.errors else ""), placeholder="Full name") }}
+          {% for e in form.name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.phone.label }}
+          {{ form.phone(class="form-control" + (" is-invalid" if form.phone.errors else ""), placeholder="e.g. 555-1234") }}
+          {% for e in form.phone.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          {{ form.age.label }}
+          {{ form.age(class="form-control" + (" is-invalid" if form.age.errors else ""), placeholder="Years") }}
+          {% for e in form.age.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.gender.label }}
+          {{ form.gender(class="form-control" + (" is-invalid" if form.gender.errors else "")) }}
+          {% for e in form.gender.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+        <div class="form-group">
+          {{ form.blood_type.label }}
+          {{ form.blood_type(class="form-control" + (" is-invalid" if form.blood_type.errors else "")) }}
+          {% for e in form.blood_type.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        {{ form.address.label }}
+        {{ form.address(class="form-control" + (" is-invalid" if form.address.errors else ""), placeholder="Street, City, State") }}
+        {% for e in form.address.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:8px;">
+        {{ form.submit(class="btn btn-primary") }}
+        {% if patient %}
+          <a href="{{ url_for('view_patient', patient_id=patient['id']) }}" class="btn btn-secondary">Cancel</a>
+        {% else %}
+          <a href="{{ url_for('patients') }}" class="btn btn-secondary">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

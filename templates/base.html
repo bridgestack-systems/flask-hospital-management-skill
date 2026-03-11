@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MediCore HMS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    /* Overlay for mobile sidebar */
+    #sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 999;
+    }
+    #sidebar-overlay.active { display: block; }
+    @media (min-width: 769px) { #sidebar-overlay { display: none !important; } }
+  </style>
+</head>
+<body>
+
+<div id="sidebar-overlay"></div>
+
+<!-- ── Sidebar ──────────────────────────────────────────────── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🏥</div>
+    <h1>MediCore</h1>
+    <small>Hospital Management</small>
+  </div>
+  <nav>
+    <div class="nav-section-label">Overview</div>
+    <a href="{{ url_for('dashboard') }}">
+      <span class="nav-icon">📊</span> Dashboard
+    </a>
+
+    <div class="nav-section-label">Management</div>
+    <a href="{{ url_for('patients') }}">
+      <span class="nav-icon">🧑‍⚕️</span> Patients
+    </a>
+    <a href="{{ url_for('staff') }}">
+      <span class="nav-icon">👨‍💼</span> Staff
+    </a>
+    <a href="{{ url_for('appointments') }}">
+      <span class="nav-icon">📅</span> Appointments
+    </a>
+    <a href="{{ url_for('records') }}">
+      <span class="nav-icon">📋</span> Medical Records
+    </a>
+
+    <div class="nav-section-label">Quick Actions</div>
+    <a href="{{ url_for('new_patient') }}">
+      <span class="nav-icon">➕</span> New Patient
+    </a>
+    <a href="{{ url_for('new_appointment') }}">
+      <span class="nav-icon">🗓️</span> Book Appointment
+    </a>
+    <a href="{{ url_for('new_record') }}">
+      <span class="nav-icon">📝</span> Add Record
+    </a>
+  </nav>
+</aside>
+
+<!-- ── Main ──────────────────────────────────────────────────── -->
+<div class="main-content">
+  <header class="topbar">
+    <button id="sidebar-toggle" style="background:none;border:none;font-size:1.3rem;cursor:pointer;padding:4px 8px;display:none;" aria-label="Toggle menu">☰</button>
+    <span class="topbar-title">{% block page_title %}MediCore HMS{% endblock %}</span>
+    <span class="topbar-date" id="topbar-date"></span>
+  </header>
+
+  <main class="page-content">
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">
+            <span>{{ '✅' if category == 'success' else ('⚠️' if category == 'warning' else ('ℹ️' if category == 'info' else '❌')) }}</span>
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+  // Show today's date in topbar
+  const el = document.getElementById('topbar-date');
+  if (el) {
+    el.textContent = new Date().toLocaleDateString('en-US', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+  }
+  // Show toggle on mobile
+  const btn = document.getElementById('sidebar-toggle');
+  if (window.innerWidth <= 768 && btn) btn.style.display = 'inline-block';
+  window.addEventListener('resize', function () {
+    if (btn) btn.style.display = window.innerWidth <= 768 ? 'inline-block' : 'none';
+  });
+</script>
+</body>
+</html>
